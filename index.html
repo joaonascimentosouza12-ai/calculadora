@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Calculadora — Clara</title>
+  <style>
+    :root{
+      --bg: #f7f9fb;
+      --panel: #ffffff;
+      --accent: #7aa2f7;
+      --accent-2: #cfe3ff;
+      --muted: #6b7280;
+      --key: #f1f5f9;
+      --danger: #ff6b6b;
+      --glass: rgba(255,255,255,0.6);
+      --radius: 12px;
+      font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background: linear-gradient(180deg, var(--bg), #eef4ff 120%);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:28px;
+      color:#0f172a;
+    }
+
+    .calc-wrap{
+      width:360px;
+      max-width:95%;
+      background:var(--panel);
+      border-radius:var(--radius);
+      box-shadow: 0 10px 30px rgba(16,24,40,0.08);
+      padding:18px;
+    }
+
+    .header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:12px;
+    }
+
+    .brand{
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+    .logo{
+      width:44px;height:44px;border-radius:8px;
+      background:linear-gradient(135deg,var(--accent),var(--accent-2));
+      display:flex;align-items:center;justify-content:center;color:white;font-weight:700;
+      box-shadow:0 6px 18px rgba(122,162,247,0.2);
+      font-size:18px;
+    }
+    .title{
+      font-size:14px;font-weight:600;
+      line-height:1;
+    }
+    .subtitle{font-size:12px;color:var(--muted)}
+
+    .display{
+      background:var(--glass);
+      border-radius:10px;
+      padding:12px;
+      display:flex;
+      flex-direction:column;
+      align-items:flex-end;
+      gap:6px;
+      margin-bottom:14px;
+      min-height:78px;
+    }
+    .expression{
+      color:var(--muted);
+      font-size:14px;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+      width:100%;
+    }
+    .result{
+      font-size:28px;
+      font-weight:700;
+      width:100%;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+    }
+
+    .keys{
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap:10px;
+    }
+
+    button.key{
+      background:var(--key);
+      border:0;
+      padding:16px;
+      border-radius:10px;
+      font-size:16px;
+      font-weight:600;
+      box-shadow: 0 2px 6px rgba(12,20,40,0.04);
+      cursor:pointer;
+      transition:transform .06s ease, box-shadow .08s;
+      user-select:none;
+    }
+    button.key:active{transform:translateY(1px)}
+    button.key.operator{
+      background:linear-gradient(180deg, #ffffff, #f3f8ff);
+      color:var(--accent);
+      box-shadow: 0 6px 14px rgba(122,162,247,0.12);
+    }
+    button.key.equal{
+      background: linear-gradient(180deg,var(--accent), #4f8df0);
+      color:white;
+      grid-column: span 1;
+      box-shadow: 0 10px 24px rgba(79,141,240,0.18);
+    }
+    button.key.wide{grid-column: span 2}
+    button.key.danger{background:linear-gradient(180deg,#fff8f8,#ffecec); color: var(--danger);}
+
+    .row-ops{display:flex;gap:10px}
+
+    /* small-screen tweaks */
+    @media (max-width:380px){
+      .result{font-size:22px}
+      button.key{padding:12px;font-size:15px}
+    }
+  </style>
+</head>
+<body>
+  <main class="calc-wrap" role="application" aria-label="Calculadora">
+    <div class="header">
+      <div class="brand">
+        <div class="logo">C</div>
+        <div>
+          <div class="title">Calculadora</div>
+          <div class="subtitle"></div>
+        </div>
+      </div>
+      <div style="text-align:right;color:var(--muted);font-size:12px"></div>
+    </div>
+
+    <div class="display" id="display" aria-live="polite">
+      <div id="expression" class="expression">&nbsp;</div>
+      <div id="result" class="result">0</div>
+    </div>
+
+    <div class="keys" id="keys">
+      <button class="key danger" data-action="clear" title="Limpar (Esc)">C</button>
+      <button class="key danger" data-action="back" title="Apagar (Backspace)">⌫</button>
+      <button class="key operator" data-value="(">(</button>
+      <button class="key operator" data-value=")">)</button>
+
+      <button class="key" data-value="7">7</button>
+      <button class="key" data-value="8">8</button>
+      <button class="key" data-value="9">9</button>
+      <button class="key operator" data-value="/" title="Dividir">÷</button>
+
+      <button class="key" data-value="4">4</button>
+      <button class="key" data-value="5">5</button>
+      <button class="key" data-value="6">6</button>
+      <button class="key operator" data-value="*" title="Multiplicar">×</button>
+
+      <button class="key" data-value="1">1</button>
+      <button class="key" data-value="2">2</button>
+      <button class="key" data-value="3">3</button>
+      <button class="key operator" data-value="-" title="Subtrair">−</button>
+
+      <button class="key wide" data-value="0">0</button>
+      <button class="key" data-value=".">.</button>
+      <button class="key operator" data-value="+" title="Somar">+</button>
+
+      <button class="key equal wide" data-action="equals" title="Igual (Enter)">=</button>
+    </div>
+  </main>
+
+  <script>
+    (function(){
+      const exprEl = document.getElementById('expression');
+      const resEl = document.getElementById('result');
+      const keys = document.getElementById('keys');
+
+      let expression = ''; // internal expression uses JS operators (/ * + - . parentheses)
+      let displayExpression = ''; // for visual (keeps × ÷ −)
+      const mapToDisplay = {'*':'×','/':'÷','-':'−'};
+
+      function updateDisplay(){
+        exprEl.textContent = displayExpression || '\u00A0';
+        resEl.textContent = expression ? safeEvaluatePreview(expression) : '0';
+      }
+
+      // Basic preview calculation: try to show current value as user types (non-throwing)
+      function safeEvaluatePreview(expr){
+        try{
+          // don't try to evaluate an expression that ends with operator
+          if(/[+\-*/.]$/.test(expr)) return expr;
+          const val = evaluateExpression(expr);
+          if(!isFinite(val)) return 'Erro';
+          return String(val);
+        }catch(e){
+          return expression || '0';
+        }
+      }
+
+      // Evaluate expression safely: only allow digits, operators and parentheses
+      function evaluateExpression(expr){
+        // Normalize any unicode operators to JS
+        expr = expr.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g,'-');
+        // Validate allowed characters (digits, whitespace, operators, parentheses, dot)
+        if(!/^[0-9+\-*/().\s]+$/.test(expr)) throw new Error('Caractere inválido');
+        // Prevent sequences like "*/" or leading "*/" that would throw - Function will handle syntax errors
+        // Use Function to evaluate (safer than eval in this context)
+        // eslint-disable-next-line no-new-func
+        const fn = new Function('return (' + expr + ')');
+        const result = fn();
+        if(typeof result === 'number' && !Number.isFinite(result)) throw new Error('Resultado inválido');
+        return result;
+      }
+
+      function pressValue(val){
+        // Convert visual operators to JS ones if needed:
+        if(val === '×') val = '*';
+        if(val === '÷') val = '/';
+        if(val === '−') val = '-';
+
+        // Avoid two dots in same number: simple guard
+        const tokens = expression.split(/([+\-*/()])/).filter(t=>t !== '');
+        const last = tokens.length ? tokens[tokens.length-1] : '';
+        if(val === '.' && /\./.test(last)) return;
+
+        expression += val;
+        displayExpression += mapToDisplay[val] || val;
+        updateDisplay();
+      }
+
+      function doClear(){
+        expression = '';
+        displayExpression = '';
+        updateDisplay();
+      }
+
+      function doBackspace(){
+        if(!expression) return;
+        // remove last char from both expression and displayExpression
+        expression = expression.slice(0, -1);
+        displayExpression = displayExpression.slice(0, -1);
+        updateDisplay();
+      }
+
+      function doEquals(){
+        try{
+          if(!expression) return;
+          const result = evaluateExpression(expression);
+          expression = String(result);
+          displayExpression = expression;
+          updateDisplay();
+        }catch(e){
+          resEl.textContent = 'Erro';
+          // keep expression so user can edit
+        }
+      }
+
+      // Click handling
+      keys.addEventListener('click', (e)=>{
+        const btn = e.target.closest('button');
+        if(!btn) return;
+        const val = btn.getAttribute('data-value');
+        const action = btn.getAttribute('data-action');
+        if(action === 'clear') return doClear();
+        if(action === 'back') return doBackspace();
+        if(action === 'equals') return doEquals();
+        if(val) pressValue(val);
+      });
+
+      // Keyboard support
+      window.addEventListener('keydown', (e)=>{
+        const key = e.key;
+        // numbers and operators
+        if((/^[0-9]$/.test(key)) || ['+','-','*','/','(',')','.'].includes(key)){
+          e.preventDefault();
+          pressValue(key);
+          return;
+        }
+        if(key === 'Enter' || key === '='){
+          e.preventDefault();
+          doEquals();
+          return;
+        }
+        if(key === 'Backspace'){
+          e.preventDefault();
+          doBackspace();
+          return;
+        }
+        if(key === 'Escape' || key === 'c' && e.ctrlKey === false && e.metaKey === false){
+          // Esc clears. Also pressing 'c' alone clears (convenience).
+          e.preventDefault();
+          doClear();
+          return;
+        }
+        // allow arrow keys default behavior
+      });
+
+      // Initialize UI
+      doClear();
+
+      // Small accessibility: focus-visible for buttons by keyboard
+      document.addEventListener('keyup', (e)=>{
+        if(['Tab'].includes(e.key)) document.body.classList.add('keyboard-nav');
+      });
+    })();
+  </script>
+</body>
+</html>
